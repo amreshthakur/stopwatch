@@ -1,0 +1,2707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Stopwatch & Timer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6fa5;
+            --primary-dark: #385d8a;
+            --secondary: #6b9ac4;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .mode-selector {
+            display: flex;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 5px;
+            margin: 0 20px;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .mode-btn.active {
+            background-color: white;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dde0e4;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Sound Controls */
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+            margin-right: 15px;
+        }
+
+        .sound-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--gray);
+            transition: var(--transition);
+            padding: 5px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sound-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .sound-toggle.muted {
+            color: var(--danger);
+        }
+
+        .sound-volume {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .volume-slider {
+            width: 80px;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--light-gray);
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Sound Types Selection */
+        .sound-types {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .sound-type-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--light-gray);
+            background: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sound-type-btn:hover {
+            background-color: var(--light-gray);
+        }
+
+        .sound-type-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 30px;
+            position: relative;
+        }
+
+        /* Stopwatch/Timer Panel */
+        .time-panel {
+            flex: 1;
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--dark);
+            margin: 20px 0;
+            text-align: center;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .timer-display.warning {
+            color: var(--warning);
+        }
+
+        .timer-display.danger {
+            color: var(--danger);
+            animation: dangerPulse 1s infinite;
+        }
+
+        @keyframes dangerPulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .timer-status {
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .status-ready {
+            background-color: var(--light-gray);
+            color: var(--gray);
+        }
+
+        .status-running {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+        }
+
+        .status-paused {
+            background-color: rgba(255, 152, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .status-countdown {
+            background-color: rgba(74, 111, 165, 0.15);
+            color: var(--primary);
+        }
+
+        /* Time Setter for Timer */
+        .time-setter {
+            background-color: var(--light-gray);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: var(--transition);
+        }
+
+        .time-setter.hidden {
+            display: none;
+        }
+
+        .time-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .time-input {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+
+        .time-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .time-preset {
+            padding: 8px 16px;
+            border: 1px solid var(--primary);
+            background: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .time-preset:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .main-control-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-control-btn:focus {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .start-btn {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .stop-btn {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .reset-btn {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .secondary-control-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .main-control-btn:hover, .secondary-control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .keyboard-hint {
+            background-color: var(--light-gray);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .keyboard-hint kbd {
+            background-color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 0 5px;
+        }
+
+        .control-cycle-info {
+            background-color: rgba(74, 111, 165, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--primary);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .cycle-step {
+            display: inline-block;
+            margin: 0 5px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background-color: white;
+            font-weight: 600;
+        }
+
+        .cycle-step.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Sessions Panel */
+        .sessions-panel {
+            width: 350px;
+            background-color: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .panel-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .session-count {
+            background-color: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .sessions-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+
+        .session-item {
+            padding: 15px;
+            border-radius: 10px;
+            background-color: var(--light);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .session-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .session-id {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .session-duration {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .session-times {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .total-time {
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .no-sessions {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .no-sessions i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Full Screen Mode */
+        body.fullscreen {
+            background-color: #121212;
+        }
+
+        .fullscreen .container {
+            padding: 0;
+        }
+
+        .fullscreen header,
+        .fullscreen .sessions-panel,
+        .fullscreen .keyboard-hint,
+        .fullscreen .control-cycle-info,
+        .fullscreen .secondary-control-btn,
+        .fullscreen .sound-types,
+        .fullscreen .time-setter {
+            display: none;
+        }
+
+        .fullscreen .time-panel {
+            background-color: transparent;
+            box-shadow: none;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .fullscreen .timer-display {
+            font-size: 10vw;
+            color: white;
+            margin: 10px 0;
+        }
+
+        .fullscreen .timer-status {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .fullscreen .timer-controls {
+            position: fixed;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            justify-content: center;
+        }
+
+        .fullscreen .main-control-btn {
+            width: 90px;
+            height: 90px;
+            font-size: 2rem;
+        }
+
+        .fullscreen .exit-fullscreen {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .fullscreen .exit-fullscreen:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 15px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .mobile-nav-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 8px;
+        }
+
+        .mobile-nav-btn.active {
+            color: var(--primary);
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+
+        .mobile-nav-btn i {
+            font-size: 1.3rem;
+        }
+
+        .mobile-sessions-toggle {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        /* Progress Ring for Timer */
+        .progress-ring {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.3s ease;
+        }
+
+        .progress-ring-bg {
+            stroke: var(--light-gray);
+        }
+
+        .progress-ring-fill {
+            stroke: var(--primary);
+        }
+
+        .progress-ring.danger .progress-ring-fill {
+            stroke: var(--danger);
+        }
+
+        .progress-ring.warning .progress-ring-fill {
+            stroke: var(--warning);
+        }
+
+        .progress-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--dark);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .timer-display {
+                font-size: 4rem;
+            }
+            
+            .sessions-panel {
+                width: 300px;
+            }
+            
+            .progress-ring {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .progress-ring-text {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .sessions-panel {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                right: -100%;
+                height: 100vh;
+                z-index: 1000;
+                border-radius: 0;
+                transition: right 0.4s ease;
+            }
+            
+            .sessions-panel.active {
+                right: 0;
+            }
+            
+            .mobile-sessions-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-nav {
+                display: flex;
+            }
+            
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            
+            .time-panel {
+                padding: 20px;
+                min-height: calc(100vh - 160px);
+            }
+            
+            .keyboard-hint, .control-cycle-info {
+                font-size: 0.8rem;
+                padding: 10px 15px;
+            }
+            
+            .main-control-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 1.6rem;
+            }
+            
+            .sound-controls {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                margin: 0;
+            }
+            
+            .sound-volume {
+                display: none;
+            }
+            
+            .sound-types {
+                margin-top: 5px;
+            }
+            
+            .mode-selector {
+                margin: 0 10px;
+                max-width: 250px;
+            }
+            
+            .progress-ring {
+                width: 220px;
+                height: 220px;
+            }
+            
+            .progress-ring-text {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .timer-display {
+                font-size: 3rem;
+            }
+            
+            .main-control-btn {
+                width: 65px;
+                height: 65px;
+                font-size: 1.4rem;
+            }
+            
+            .secondary-control-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 8px 14px;
+                font-size: 0.9rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+            
+            .fullscreen .timer-display {
+                font-size: 15vw;
+            }
+            
+            .sound-type-btn {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+            
+            .time-input {
+                width: 65px;
+                font-size: 1.3rem;
+                padding: 10px;
+            }
+            
+            .progress-ring {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .progress-ring-text {
+                font-size: 2.2rem;
+            }
+            
+            .time-inputs {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .timer-display {
+                font-size: 2.5rem;
+            }
+            
+            .main-control-btn {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .timer-controls {
+                gap: 10px;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+                padding: 8px;
+                gap: 5px;
+            }
+            
+            .mode-btn {
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Ripple effect for main button */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* Visual sound indicator */
+        .sound-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--success);
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0.7;
+            animation: soundPulse 1s infinite;
+            display: none;
+        }
+        
+        @keyframes soundPulse {
+            0% { transform: scale(0.8); opacity: 0.7; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.7; }
+        }
+        
+        /* Alert sound indicator */
+        .alert-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            opacity: 0.9;
+            animation: alertPulse 0.5s infinite;
+            display: none;
+        }
+        
+        @keyframes alertPulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-clock"></i>
+                <h1>Time Master</h1>
+            </div>
+            
+            <div class="mode-selector">
+                <button class="mode-btn active" id="stopwatchBtn">
+                    <i class="fas fa-stopwatch"></i>
+                    Stopwatch
+                </button>
+                <button class="mode-btn" id="timerBtn">
+                    <i class="fas fa-hourglass-half"></i>
+                    Timer
+                </button>
+            </div>
+            
+            <div class="sound-controls">
+                <button class="sound-toggle" id="soundToggle" title="Toggle Sound (M)">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <div class="sound-volume">
+                    <i class="fas fa-volume-down"></i>
+                    <input type="range" min="0" max="100" value="50" class="volume-slider" id="volumeSlider">
+                    <i class="fas fa-volume-up"></i>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-secondary" id="clearHistoryBtn">
+                    <i class="fas fa-trash"></i> Clear History
+                </button>
+                <button class="btn btn-primary" id="fullScreenBtn">
+                    <i class="fas fa-expand"></i> Full Screen
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <button class="mobile-sessions-toggle" id="mobileSessionsToggle">
+                <i class="fas fa-history"></i>
+            </button>
+            
+            <div class="time-panel">
+                <div class="timer-status status-ready" id="timerStatus">Ready</div>
+                
+                <!-- Stopwatch Display -->
+                <div class="timer-display" id="timerDisplay">
+                    00:00:00.00
+                </div>
+                
+                <!-- Timer Progress Ring -->
+                <div class="progress-ring hidden" id="progressRing">
+                    <svg width="100%" height="100%" viewBox="0 0 100 100">
+                        <circle class="progress-ring-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="progress-ring-fill" cx="50" cy="50" r="45" 
+                                stroke-dasharray="283" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="progress-ring-text" id="progressRingText">00:00</div>
+                </div>
+                
+                <!-- Timer Setter -->
+                <div class="time-setter" id="timeSetter">
+                    <div class="time-inputs">
+                        <div class="time-input-group">
+                            <label for="hoursInput">Hours</label>
+                            <input type="number" id="hoursInput" class="time-input" min="0" max="99" value="0">
+                        </div>
+                        <div class="time-input-group">
+                            <label for="minutesInput">Minutes</label>
+                            <input type="number" id="minutesInput" class="time-input" min="0" max="59" value="5">
+                        </div>
+                        <div class="time-input-group">
+                            <label for="secondsInput">Seconds</label>
+                            <input type="number" id="secondsInput" class="time-input" min="0" max="59" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="time-presets">
+                        <button class="time-preset" data-minutes="1">1 min</button>
+                        <button class="time-preset" data-minutes="5">5 min</button>
+                        <button class="time-preset" data-minutes="10">10 min</button>
+                        <button class="time-preset" data-minutes="15">15 min</button>
+                        <button class="time-preset" data-minutes="20">20 min</button>
+                        <button class="time-preset" data-minutes="30">30 min</button>
+                        <button class="time-preset" data-hours="1">1 hour</button>
+                    </div>
+                </div>
+                
+                <div class="timer-controls">
+                    <button class="main-control-btn start-btn" id="mainControlBtn" title="Press Space or Enter">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="secondary-control-btn" id="lapBtn" title="Lap (L)">
+                        <i class="fas fa-flag"></i>
+                    </button>
+                    <button class="secondary-control-btn" id="fullScreenControlBtn" title="Full Screen (F)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                
+                <div class="sound-types" id="soundTypes">
+                    <button class="sound-type-btn active" data-type="analog">Classic Analog</button>
+                    <button class="sound-type-btn" data-type="digital">Digital Beep</button>
+                    <button class="sound-type-btn" data-type="metronome">Metronome</button>
+                    <button class="sound-type-btn" data-type="mechanical">Mechanical</button>
+                </div>
+                
+                <div class="control-cycle-info" id="controlCycleInfo">
+                    Control Cycle: 
+                    <span class="cycle-step active" id="cycleStep1">Start</span> → 
+                    <span class="cycle-step" id="cycleStep2">Stop</span> → 
+                    <span class="cycle-step" id="cycleStep3">Reset</span> → 
+                    <span class="cycle-step" id="cycleStep4">Start</span>
+                </div>
+                
+                <div class="keyboard-hint">
+                    Press <kbd>Space</kbd> or <kbd>Enter</kbd> for main control • Press <kbd>M</kbd> to toggle sound
+                </div>
+                
+                <div class="sound-indicator" id="soundIndicator"></div>
+                <div class="alert-indicator" id="alertIndicator"></div>
+            </div>
+            
+            <div class="sessions-panel" id="sessionsPanel">
+                <div class="panel-header">
+                    <h2>Session History</h2>
+                    <div class="session-count" id="sessionCount">0</div>
+                </div>
+                
+                <div class="sessions-list" id="sessionsList">
+                    <div class="no-sessions">
+                        <i class="fas fa-clock"></i>
+                        <p>No sessions yet. Start the stopwatch to begin recording.</p>
+                    </div>
+                </div>
+                
+                <div class="total-time">
+                    <span>Total Time:</span>
+                    <span id="totalTime">00:00:00.00</span>
+                </div>
+            </div>
+            
+            <button class="exit-fullscreen hidden" id="exitFullScreenBtn" title="Exit Full Screen">
+                <i class="fas fa-compress"></i>
+            </button>
+        </main>
+        
+        <nav class="mobile-nav">
+            <button class="mobile-nav-btn active" id="mobileTimerBtn">
+                <i class="fas fa-stopwatch"></i>
+                <span>Timer</span>
+            </button>
+            <button class="mobile-nav-btn" id="mobileSessionsBtn">
+                <i class="fas fa-history"></i>
+                <span>Sessions</span>
+            </button>
+            <button class="mobile-nav-btn" id="mobileFullScreenBtn">
+                <i class="fas fa-expand"></i>
+                <span>Full Screen</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // Stopwatch & Timer application
+        class TimeMasterApp {
+            constructor() {
+                // App mode
+                this.mode = 'stopwatch'; // 'stopwatch' or 'timer'
+                
+                // Stopwatch state variables
+                this.isRunning = false;
+                this.isPaused = false;
+                this.startTime = 0;
+                this.elapsedTime = 0;
+                this.lastElapsedTime = 0;
+                this.currentSessionId = null;
+                this.sessions = [];
+                this.animationFrameId = null;
+                this.debounceTimeout = null;
+                this.debounceDelay = 300;
+                
+                // Timer state variables
+                this.timerDuration = 5 * 60 * 1000; // Default 5 minutes in milliseconds
+                this.timerRemaining = this.timerDuration;
+                this.timerEndTime = 0;
+                this.timerInterval = null;
+                this.isTimerComplete = false;
+                
+                // New control cycle state
+                this.controlCycle = 1; // 1: Start, 2: Stop, 3: Reset
+                
+                // Sound settings
+                this.soundEnabled = true;
+                this.volume = 0.5; // Default volume (0 to 1)
+                this.soundType = 'analog'; // Default sound type
+                this.audioContext = null;
+                this.tickInterval = null;
+                this.lastTickTime = 0;
+                this.tickCounter = 0;
+                
+                // Database name for IndexedDB
+                this.dbName = 'TimeMasterDB';
+                this.dbVersion = 1;
+                this.db = null;
+                
+                // Initialize the app
+                this.init();
+            }
+            
+            // Initialize the application
+            init() {
+                // Initialize audio context
+                this.initAudio();
+                
+                // Initialize database
+                this.initDatabase().then(() => {
+                    // Load saved sessions
+                    this.loadSessions();
+                    
+                    // Load sound settings from localStorage
+                    this.loadSoundSettings();
+                    
+                    // Setup event listeners
+                    this.setupEventListeners();
+                    
+                    // Update UI
+                    this.updateUI();
+                });
+            }
+            
+            // Initialize audio context for sound generation
+            initAudio() {
+                try {
+                    // Create audio context
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.audioContext = new AudioContext();
+                    
+                    // Resume audio context on user interaction (browser policy)
+                    document.addEventListener('click', () => {
+                        if (this.audioContext.state === 'suspended') {
+                            this.audioContext.resume();
+                        }
+                    }, { once: true });
+                    
+                    console.log('Audio context initialized');
+                } catch (error) {
+                    console.error('Error initializing audio context:', error);
+                    this.soundEnabled = false;
+                    document.getElementById('soundToggle').classList.add('hidden');
+                    document.querySelector('.sound-volume').classList.add('hidden');
+                    document.getElementById('soundTypes').classList.add('hidden');
+                }
+            }
+            
+            // Play sound based on selected type
+            playSound(type = 'normal') {
+                if (!this.soundEnabled || !this.audioContext || this.audioContext.state !== 'running') {
+                    return;
+                }
+                
+                if (type === 'alert') {
+                    this.playAlertSound();
+                    return;
+                }
+                
+                switch(this.soundType) {
+                    case 'analog':
+                        this.playAnalogSound();
+                        break;
+                    case 'digital':
+                        this.playDigitalSound();
+                        break;
+                    case 'metronome':
+                        this.playMetronomeSound();
+                        break;
+                    case 'mechanical':
+                        this.playMechanicalSound();
+                        break;
+                }
+            }
+            
+            // Play alert sound for timer completion
+            playAlertSound() {
+                try {
+                    // Create multiple oscillators for rich alert sound
+                    const osc1 = this.audioContext.createOscillator();
+                    const gain1 = this.audioContext.createGain();
+                    const osc2 = this.audioContext.createOscillator();
+                    const gain2 = this.audioContext.createGain();
+                    
+                    osc1.connect(gain1);
+                    osc2.connect(gain2);
+                    gain1.connect(this.audioContext.destination);
+                    gain2.connect(this.audioContext.destination);
+                    
+                    // Siren-like alert sound
+                    osc1.type = 'sine';
+                    osc2.type = 'sawtooth';
+                    
+                    const now = this.audioContext.currentTime;
+                    
+                    // Rising frequency for urgency
+                    osc1.frequency.setValueAtTime(600, now);
+                    osc1.frequency.exponentialRampToValueAtTime(1200, now + 0.5);
+                    osc1.frequency.exponentialRampToValueAtTime(600, now + 1);
+                    
+                    osc2.frequency.setValueAtTime(400, now);
+                    osc2.frequency.exponentialRampToValueAtTime(800, now + 0.5);
+                    osc2.frequency.exponentialRampToValueAtTime(400, now + 1);
+                    
+                    // Pulsing volume envelope
+                    gain1.gain.setValueAtTime(0, now);
+                    gain1.gain.linearRampToValueAtTime(this.volume * 0.4, now + 0.1);
+                    
+                    gain2.gain.setValueAtTime(0, now);
+                    gain2.gain.linearRampToValueAtTime(this.volume * 0.3, now + 0.1);
+                    
+                    // Create pulse effect
+                    for (let i = 0; i < 5; i++) {
+                        const pulseTime = now + i * 0.2;
+                        gain1.gain.setValueAtTime(this.volume * 0.4, pulseTime);
+                        gain1.gain.exponentialRampToValueAtTime(0.01, pulseTime + 0.1);
+                        
+                        gain2.gain.setValueAtTime(this.volume * 0.3, pulseTime);
+                        gain2.gain.exponentialRampToValueAtTime(0.01, pulseTime + 0.1);
+                    }
+                    
+                    osc1.start(now);
+                    osc1.stop(now + 1);
+                    
+                    osc2.start(now);
+                    osc2.stop(now + 1);
+                    
+                    this.showAlertIndicator();
+                    
+                } catch (error) {
+                    console.error('Error playing alert sound:', error);
+                }
+            }
+            
+            // Classic analog stopwatch sound
+            playAnalogSound() {
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    
+                    const oscillator2 = this.audioContext.createOscillator();
+                    const gainNode2 = this.audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    oscillator2.connect(gainNode2);
+                    gainNode.connect(this.audioContext.destination);
+                    gainNode2.connect(this.audioContext.destination);
+                    
+                    const isTick = this.tickCounter % 2 === 0;
+                    
+                    oscillator.type = 'sine';
+                    oscillator2.type = 'triangle';
+                    
+                    if (isTick) {
+                        oscillator.frequency.setValueAtTime(1200, this.audioContext.currentTime);
+                        oscillator2.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                    } else {
+                        oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                        oscillator2.frequency.setValueAtTime(600, this.audioContext.currentTime);
+                    }
+                    
+                    const now = this.audioContext.currentTime;
+                    const attackTime = 0.005;
+                    const decayTime = 0.15;
+                    
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(this.volume * 0.4, now + attackTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + attackTime + decayTime);
+                    
+                    gainNode2.gain.setValueAtTime(0, now);
+                    gainNode2.gain.linearRampToValueAtTime(this.volume * 0.2, now + attackTime);
+                    gainNode2.gain.exponentialRampToValueAtTime(0.001, now + attackTime + decayTime);
+                    
+                    oscillator.start(now);
+                    oscillator.stop(now + attackTime + decayTime);
+                    
+                    oscillator2.start(now);
+                    oscillator2.stop(now + attackTime + decayTime);
+                    
+                    this.tickCounter++;
+                    this.showSoundIndicator();
+                    
+                } catch (error) {
+                    console.error('Error playing analog sound:', error);
+                }
+            }
+            
+            // Digital beep sound
+            playDigitalSound() {
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+                    
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(1000, this.audioContext.currentTime);
+                    
+                    const now = this.audioContext.currentTime;
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(this.volume * 0.3, now + 0.001);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                    
+                    this.showSoundIndicator();
+                    
+                } catch (error) {
+                    console.error('Error playing digital sound:', error);
+                }
+            }
+            
+            // Metronome sound
+            playMetronomeSound() {
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+                    
+                    oscillator.type = 'sine';
+                    
+                    const isFirstBeat = this.tickCounter % 4 === 0;
+                    oscillator.frequency.setValueAtTime(
+                        isFirstBeat ? 1000 : 800,
+                        this.audioContext.currentTime
+                    );
+                    
+                    const now = this.audioContext.currentTime;
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(this.volume * 0.4, now + 0.001);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.08);
+                    
+                    this.tickCounter++;
+                    this.showSoundIndicator();
+                    
+                } catch (error) {
+                    console.error('Error playing metronome sound:', error);
+                }
+            }
+            
+            // Mechanical watch sound
+            playMechanicalSound() {
+                try {
+                    const osc1 = this.audioContext.createOscillator();
+                    const gain1 = this.audioContext.createGain();
+                    const osc2 = this.audioContext.createOscillator();
+                    const gain2 = this.audioContext.createGain();
+                    const osc3 = this.audioContext.createOscillator();
+                    const gain3 = this.audioContext.createGain();
+                    
+                    osc1.connect(gain1);
+                    osc2.connect(gain2);
+                    osc3.connect(gain3);
+                    gain1.connect(this.audioContext.destination);
+                    gain2.connect(this.audioContext.destination);
+                    gain3.connect(this.audioContext.destination);
+                    
+                    osc1.type = 'sawtooth';
+                    osc2.type = 'square';
+                    osc3.type = 'triangle';
+                    
+                    const baseFreq = 600;
+                    osc1.frequency.setValueAtTime(baseFreq, this.audioContext.currentTime);
+                    osc2.frequency.setValueAtTime(baseFreq * 1.5, this.audioContext.currentTime);
+                    osc3.frequency.setValueAtTime(baseFreq * 0.8, this.audioContext.currentTime);
+                    
+                    const now = this.audioContext.currentTime;
+                    
+                    gain1.gain.setValueAtTime(0, now);
+                    gain1.gain.linearRampToValueAtTime(this.volume * 0.25, now + 0.002);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    
+                    gain2.gain.setValueAtTime(0, now);
+                    gain2.gain.linearRampToValueAtTime(this.volume * 0.15, now + 0.001);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    
+                    gain3.gain.setValueAtTime(0, now);
+                    gain3.gain.linearRampToValueAtTime(this.volume * 0.1, now + 0.003);
+                    gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    
+                    osc1.start(now);
+                    osc1.stop(now + 0.2);
+                    
+                    osc2.start(now);
+                    osc2.stop(now + 0.1);
+                    
+                    osc3.start(now);
+                    osc3.stop(now + 0.25);
+                    
+                    this.showSoundIndicator();
+                    
+                } catch (error) {
+                    console.error('Error playing mechanical sound:', error);
+                }
+            }
+            
+            // Show visual indicator when sound plays
+            showSoundIndicator() {
+                const indicator = document.getElementById('soundIndicator');
+                indicator.style.display = 'block';
+                
+                setTimeout(() => {
+                    indicator.style.display = 'none';
+                }, 200);
+            }
+            
+            // Show alert indicator
+            showAlertIndicator() {
+                const indicator = document.getElementById('alertIndicator');
+                indicator.style.display = 'block';
+            }
+            
+            // Hide alert indicator
+            hideAlertIndicator() {
+                const indicator = document.getElementById('alertIndicator');
+                indicator.style.display = 'none';
+            }
+            
+            // Start the ticking sound loop
+            startTicking() {
+                if (!this.soundEnabled) return;
+                
+                this.stopTicking();
+                this.tickCounter = 0;
+                this.playSound();
+                
+                this.tickInterval = setInterval(() => {
+                    this.playSound();
+                }, 1000);
+            }
+            
+            // Stop the ticking sound loop
+            stopTicking() {
+                if (this.tickInterval) {
+                    clearInterval(this.tickInterval);
+                    this.tickInterval = null;
+                }
+            }
+            
+            // Switch between stopwatch and timer modes
+            switchMode(mode) {
+                if (this.mode === mode) return;
+                
+                // Stop any running timers
+                if (this.isRunning) {
+                    if (this.mode === 'stopwatch') {
+                        this.stopStopwatch();
+                    } else {
+                        this.stopTimer();
+                    }
+                }
+                
+                this.mode = mode;
+                
+                // Update UI
+                document.getElementById('stopwatchBtn').classList.toggle('active', mode === 'stopwatch');
+                document.getElementById('timerBtn').classList.toggle('active', mode === 'timer');
+                
+                // Show/hide appropriate elements
+                const timeSetter = document.getElementById('timeSetter');
+                const progressRing = document.getElementById('progressRing');
+                const timerDisplay = document.getElementById('timerDisplay');
+                const controlCycleInfo = document.getElementById('controlCycleInfo');
+                
+                if (mode === 'timer') {
+                    timeSetter.classList.remove('hidden');
+                    progressRing.classList.remove('hidden');
+                    timerDisplay.classList.add('hidden');
+                    controlCycleInfo.classList.add('hidden');
+                    
+                    // Reset control cycle for timer
+                    this.controlCycle = 1;
+                    this.updateUI();
+                    
+                    // Update timer display
+                    this.updateTimerDisplay();
+                } else {
+                    timeSetter.classList.add('hidden');
+                    progressRing.classList.add('hidden');
+                    timerDisplay.classList.remove('hidden');
+                    controlCycleInfo.classList.remove('hidden');
+                    
+                    // Reset timer state
+                    this.timerRemaining = this.timerDuration;
+                    this.isTimerComplete = false;
+                    this.hideAlertIndicator();
+                    
+                    // Update stopwatch display
+                    document.getElementById('timerDisplay').textContent = this.formatStopwatchTime(this.elapsedTime);
+                }
+            }
+            
+            // Set timer duration from inputs
+            setTimerDuration() {
+                const hours = parseInt(document.getElementById('hoursInput').value) || 0;
+                const minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+                const seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+                
+                // Calculate total milliseconds
+                this.timerDuration = (hours * 3600 + minutes * 60 + seconds) * 1000;
+                this.timerRemaining = this.timerDuration;
+                
+                // Update display
+                this.updateTimerDisplay();
+                
+                // Reset timer state
+                this.isTimerComplete = false;
+                this.hideAlertIndicator();
+                
+                // Reset progress ring
+                this.updateProgressRing();
+            }
+            
+            // Apply preset timer duration
+            applyTimerPreset(minutes, hours = 0) {
+                document.getElementById('hoursInput').value = hours;
+                document.getElementById('minutesInput').value = minutes;
+                document.getElementById('secondsInput').value = 0;
+                
+                this.setTimerDuration();
+            }
+            
+            // Start the timer countdown
+            startTimer() {
+                if (this.isRunning || this.timerDuration <= 0) return;
+                
+                this.isRunning = true;
+                this.isTimerComplete = false;
+                this.timerEndTime = Date.now() + this.timerRemaining;
+                
+                // Start ticking sound
+                this.startTicking();
+                
+                // Update control cycle
+                this.controlCycle = 2; // Next will be Stop
+                
+                // Update UI
+                this.updateUI();
+                
+                // Start the timer interval
+                this.timerInterval = setInterval(() => {
+                    this.updateTimer();
+                }, 100);
+            }
+            
+            // Update timer countdown
+            updateTimer() {
+                if (!this.isRunning) return;
+                
+                this.timerRemaining = this.timerEndTime - Date.now();
+                
+                if (this.timerRemaining <= 0) {
+                    this.timerComplete();
+                    return;
+                }
+                
+                // Update display
+                this.updateTimerDisplay();
+                
+                // Update progress ring
+                this.updateProgressRing();
+                
+                // Change color when less than 10% remaining
+                const progressRing = document.getElementById('progressRing');
+                const progressRingText = document.getElementById('progressRingText');
+                
+                const percentRemaining = this.timerRemaining / this.timerDuration;
+                
+                if (percentRemaining < 0.1) {
+                    // Less than 10% remaining - danger zone
+                    progressRing.classList.add('danger');
+                    progressRing.classList.remove('warning');
+                    progressRingText.classList.add('danger');
+                    progressRingText.classList.remove('warning');
+                } else if (percentRemaining < 0.25) {
+                    // Less than 25% remaining - warning zone
+                    progressRing.classList.add('warning');
+                    progressRing.classList.remove('danger');
+                    progressRingText.classList.add('warning');
+                    progressRingText.classList.remove('danger');
+                } else {
+                    // Normal
+                    progressRing.classList.remove('warning', 'danger');
+                    progressRingText.classList.remove('warning', 'danger');
+                }
+            }
+            
+            // Handle timer completion
+            timerComplete() {
+                this.isRunning = false;
+                this.isTimerComplete = true;
+                this.timerRemaining = 0;
+                
+                // Stop ticking sound
+                this.stopTicking();
+                
+                // Play alert sound
+                this.playSound('alert');
+                
+                // Update display
+                this.updateTimerDisplay();
+                
+                // Update progress ring
+                this.updateProgressRing();
+                
+                // Show completion status
+                document.getElementById('timerStatus').textContent = 'Time\'s Up!';
+                document.getElementById('timerStatus').className = 'timer-status status-paused';
+                
+                // Update control cycle
+                this.controlCycle = 3; // Next will be Reset
+                this.updateUI();
+                
+                // Clear interval
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                
+                // Flash the timer
+                this.flashTimer();
+            }
+            
+            // Flash timer when complete
+            flashTimer() {
+                const progressRingText = document.getElementById('progressRingText');
+                let flashCount = 0;
+                const maxFlashes = 10;
+                
+                const flashInterval = setInterval(() => {
+                    if (flashCount >= maxFlashes * 2) {
+                        clearInterval(flashInterval);
+                        progressRingText.style.opacity = '1';
+                        return;
+                    }
+                    
+                    progressRingText.style.opacity = progressRingText.style.opacity === '0.3' ? '1' : '0.3';
+                    flashCount++;
+                }, 500);
+            }
+            
+            // Stop the timer
+            stopTimer() {
+                if (!this.isRunning) return;
+                
+                this.isRunning = false;
+                
+                // Stop ticking sound
+                this.stopTicking();
+                
+                // Stop alert sound if playing
+                this.hideAlertIndicator();
+                
+                // Clear interval
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                
+                // Update control cycle
+                this.controlCycle = 3; // Next will be Reset
+                
+                // Update UI
+                this.updateUI();
+            }
+            
+            // Reset the timer
+            resetTimer() {
+                this.isRunning = false;
+                this.isTimerComplete = false;
+                this.timerRemaining = this.timerDuration;
+                
+                // Stop any sounds
+                this.stopTicking();
+                this.hideAlertIndicator();
+                
+                // Clear interval
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                
+                // Reset progress ring
+                const progressRing = document.getElementById('progressRing');
+                const progressRingText = document.getElementById('progressRingText');
+                progressRing.classList.remove('warning', 'danger');
+                progressRingText.classList.remove('warning', 'danger');
+                
+                // Update control cycle
+                this.controlCycle = 1; // Next will be Start
+                
+                // Update UI
+                this.updateUI();
+                this.updateTimerDisplay();
+                this.updateProgressRing();
+            }
+            
+            // Update timer display
+            updateTimerDisplay() {
+                const progressRingText = document.getElementById('progressRingText');
+                
+                if (this.isTimerComplete) {
+                    progressRingText.textContent = '00:00';
+                    return;
+                }
+                
+                const totalSeconds = Math.ceil(this.timerRemaining / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                
+                if (hours > 0) {
+                    progressRingText.textContent = 
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    progressRingText.textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }
+            
+            // Update progress ring
+            updateProgressRing() {
+                const progressRingFill = document.querySelector('.progress-ring-fill');
+                const circumference = 283; // 2 * π * r (r = 45)
+                
+                if (this.timerDuration <= 0) {
+                    progressRingFill.style.strokeDashoffset = 0;
+                    return;
+                }
+                
+                const progress = this.timerRemaining / this.timerDuration;
+                const offset = circumference * (1 - progress);
+                
+                progressRingFill.style.strokeDashoffset = offset;
+            }
+            
+            // Start the stopwatch
+            startStopwatch() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                this.isPaused = false;
+                this.startTime = Date.now() - this.elapsedTime;
+                
+                // Create a new session
+                this.currentSessionId = Date.now();
+                const session = {
+                    id: this.currentSessionId,
+                    startTime: new Date().toISOString(),
+                    endTime: null,
+                    duration: 0
+                };
+                
+                // Save the session to database
+                this.saveSession(session);
+                
+                // Start ticking sound
+                this.startTicking();
+                
+                // Update control cycle
+                this.controlCycle = 2; // Next will be Stop
+                
+                // Update UI
+                this.updateUI();
+                
+                // Start the animation loop
+                this.animate();
+            }
+            
+            // Stop (pause) the stopwatch
+            stopStopwatch() {
+                if (!this.isRunning) return;
+                
+                this.isRunning = false;
+                this.isPaused = true;
+                
+                // Update the current session with end time
+                if (this.currentSessionId && this.sessions.length > 0) {
+                    const currentSession = this.sessions.find(s => s.id === this.currentSessionId);
+                    if (currentSession) {
+                        currentSession.endTime = new Date().toISOString();
+                        currentSession.duration = this.elapsedTime - this.lastElapsedTime;
+                        
+                        // Update in database
+                        this.updateSessionInDB(currentSession);
+                    }
+                    
+                    this.lastElapsedTime = this.elapsedTime;
+                }
+                
+                // Stop ticking sound
+                this.stopTicking();
+                
+                // Cancel animation frame
+                if (this.animationFrameId) {
+                    cancelAnimationFrame(this.animationFrameId);
+                    this.animationFrameId = null;
+                }
+                
+                // Update control cycle
+                this.controlCycle = 3; // Next will be Reset
+                
+                // Update UI
+                this.updateUI();
+            }
+            
+            // Reset the stopwatch
+            resetStopwatch() {
+                this.isRunning = false;
+                this.isPaused = false;
+                this.elapsedTime = 0;
+                this.lastElapsedTime = 0;
+                this.currentSessionId = null;
+                this.tickCounter = 0;
+                
+                // Stop ticking sound
+                this.stopTicking();
+                
+                // Cancel animation frame
+                if (this.animationFrameId) {
+                    cancelAnimationFrame(this.animationFrameId);
+                    this.animationFrameId = null;
+                }
+                
+                // Update control cycle
+                this.controlCycle = 1; // Next will be Start
+                
+                // Update UI
+                this.updateUI();
+            }
+            
+            // Handle main control button press (Space/Enter or click)
+            handleMainControl() {
+                // Debounce to prevent multiple triggers
+                if (this.debounceTimeout) return;
+                
+                this.debounceTimeout = setTimeout(() => {
+                    this.debounceTimeout = null;
+                }, this.debounceDelay);
+                
+                // Add ripple effect
+                this.createRippleEffect(event);
+                
+                // Execute based on current mode and control cycle state
+                if (this.mode === 'stopwatch') {
+                    switch(this.controlCycle) {
+                        case 1: // Start
+                            this.startStopwatch();
+                            break;
+                        case 2: // Stop
+                            this.stopStopwatch();
+                            break;
+                        case 3: // Reset
+                            this.resetStopwatch();
+                            break;
+                    }
+                } else {
+                    switch(this.controlCycle) {
+                        case 1: // Start
+                            this.startTimer();
+                            break;
+                        case 2: // Stop
+                            this.stopTimer();
+                            break;
+                        case 3: // Reset
+                            this.resetTimer();
+                            break;
+                    }
+                }
+            }
+            
+            // Create ripple effect for main button
+            createRippleEffect(event) {
+                const button = document.getElementById('mainControlBtn');
+                const circle = document.createElement("span");
+                const diameter = Math.max(button.clientWidth, button.clientHeight);
+                const radius = diameter / 2;
+                
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+                circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+                circle.classList.add("ripple");
+                
+                const ripple = button.getElementsByClassName("ripple")[0];
+                
+                if (ripple) {
+                    ripple.remove();
+                }
+                
+                button.appendChild(circle);
+            }
+            
+            // Animation loop for smooth stopwatch updates
+            animate() {
+                if (!this.isRunning || this.mode !== 'stopwatch') return;
+                
+                this.elapsedTime = Date.now() - this.startTime;
+                
+                // Update the timer display
+                document.getElementById('timerDisplay').textContent = this.formatStopwatchTime(this.elapsedTime);
+                
+                // Continue the animation loop
+                this.animationFrameId = requestAnimationFrame(() => this.animate());
+            }
+            
+            // Format stopwatch time in HH:MM:SS.mm format
+            formatStopwatchTime(milliseconds) {
+                const hrs = Math.floor(milliseconds / 3600000);
+                const mins = Math.floor((milliseconds % 3600000) / 60000);
+                const secs = Math.floor((milliseconds % 60000) / 1000);
+                const ms = Math.floor((milliseconds % 1000) / 10);
+                
+                return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+            }
+            
+            // Format date for display
+            formatDate(date) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+            
+            // Update the UI based on current state
+            updateUI() {
+                const timerDisplay = document.getElementById('timerDisplay');
+                const timerStatus = document.getElementById('timerStatus');
+                const mainControlBtn = document.getElementById('mainControlBtn');
+                const cycleStep1 = document.getElementById('cycleStep1');
+                const cycleStep2 = document.getElementById('cycleStep2');
+                const cycleStep3 = document.getElementById('cycleStep3');
+                const cycleStep4 = document.getElementById('cycleStep4');
+                
+                if (this.mode === 'stopwatch') {
+                    // Update stopwatch display
+                    timerDisplay.textContent = this.formatStopwatchTime(this.elapsedTime);
+                    
+                    // Update status and main button based on control cycle
+                    switch(this.controlCycle) {
+                        case 1: // Ready to Start
+                            timerStatus.textContent = 'Ready';
+                            timerStatus.className = 'timer-status status-ready';
+                            mainControlBtn.innerHTML = '<i class="fas fa-play"></i>';
+                            mainControlBtn.className = 'main-control-btn start-btn';
+                            mainControlBtn.title = 'Start (Space or Enter)';
+                            timerDisplay.classList.remove('pulse');
+                            break;
+                            
+                        case 2: // Running - Ready to Stop
+                            timerStatus.textContent = 'Running';
+                            timerStatus.className = 'timer-status status-running';
+                            mainControlBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                            mainControlBtn.className = 'main-control-btn stop-btn';
+                            mainControlBtn.title = 'Stop (Space or Enter)';
+                            timerDisplay.classList.add('pulse');
+                            break;
+                            
+                        case 3: // Stopped - Ready to Reset
+                            timerStatus.textContent = 'Stopped';
+                            timerStatus.className = 'timer-status status-paused';
+                            mainControlBtn.innerHTML = '<i class="fas fa-redo"></i>';
+                            mainControlBtn.className = 'main-control-btn reset-btn';
+                            mainControlBtn.title = 'Reset (Space or Enter)';
+                            timerDisplay.classList.remove('pulse');
+                            break;
+                    }
+                    
+                    // Update control cycle indicator
+                    cycleStep1.classList.toggle('active', this.controlCycle === 1);
+                    cycleStep2.classList.toggle('active', this.controlCycle === 2);
+                    cycleStep3.classList.toggle('active', this.controlCycle === 3);
+                    cycleStep4.classList.toggle('active', this.controlCycle === 1);
+                    
+                } else {
+                    // Timer mode
+                    if (this.isTimerComplete) {
+                        timerStatus.textContent = 'Time\'s Up!';
+                        timerStatus.className = 'timer-status status-paused';
+                        mainControlBtn.innerHTML = '<i class="fas fa-redo"></i>';
+                        mainControlBtn.className = 'main-control-btn reset-btn';
+                        mainControlBtn.title = 'Reset (Space or Enter)';
+                    } else if (this.isRunning) {
+                        timerStatus.textContent = 'Counting Down';
+                        timerStatus.className = 'timer-status status-countdown';
+                        mainControlBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                        mainControlBtn.className = 'main-control-btn stop-btn';
+                        mainControlBtn.title = 'Stop (Space or Enter)';
+                    } else {
+                        timerStatus.textContent = 'Ready';
+                        timerStatus.className = 'timer-status status-ready';
+                        mainControlBtn.innerHTML = '<i class="fas fa-play"></i>';
+                        mainControlBtn.className = 'main-control-btn start-btn';
+                        mainControlBtn.title = 'Start (Space or Enter)';
+                    }
+                }
+            }
+            
+            // Sound and database methods remain the same as before...
+            // ... (keeping all the sound, database, and utility methods from previous code)
+            
+            // Toggle sound on/off
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                
+                // Update UI
+                const soundToggle = document.getElementById('soundToggle');
+                const soundIcon = soundToggle.querySelector('i');
+                
+                if (this.soundEnabled) {
+                    soundIcon.className = 'fas fa-volume-up';
+                    soundToggle.classList.remove('muted');
+                    
+                    // If timer is running, start ticking
+                    if (this.isRunning && this.mode === 'stopwatch') {
+                        this.startTicking();
+                    }
+                } else {
+                    soundIcon.className = 'fas fa-volume-mute';
+                    soundToggle.classList.add('muted');
+                    
+                    // Stop ticking
+                    this.stopTicking();
+                }
+                
+                // Save sound settings
+                this.saveSoundSettings();
+            }
+            
+            // Change sound type
+            changeSoundType(type) {
+                this.soundType = type;
+                
+                // Update UI
+                document.querySelectorAll('.sound-type-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.type === type);
+                });
+                
+                // Save sound settings
+                this.saveSoundSettings();
+                
+                // If timer is running, restart ticking with new sound
+                if (this.isRunning && this.mode === 'stopwatch') {
+                    this.stopTicking();
+                    this.startTicking();
+                }
+            }
+            
+            // Update volume
+            updateVolume(value) {
+                this.volume = value / 100; // Convert from 0-100 to 0-1
+                
+                // Save sound settings
+                this.saveSoundSettings();
+            }
+            
+            // Save sound settings to localStorage
+            saveSoundSettings() {
+                try {
+                    localStorage.setItem('timeMasterSoundEnabled', this.soundEnabled);
+                    localStorage.setItem('timeMasterVolume', this.volume * 100);
+                    localStorage.setItem('timeMasterSoundType', this.soundType);
+                } catch (error) {
+                    console.error('Error saving sound settings:', error);
+                }
+            }
+            
+            // Load sound settings from localStorage
+            loadSoundSettings() {
+                try {
+                    const savedSoundEnabled = localStorage.getItem('timeMasterSoundEnabled');
+                    const savedVolume = localStorage.getItem('timeMasterVolume');
+                    const savedSoundType = localStorage.getItem('timeMasterSoundType');
+                    
+                    if (savedSoundEnabled !== null) {
+                        this.soundEnabled = savedSoundEnabled === 'true';
+                    }
+                    
+                    if (savedVolume !== null) {
+                        this.volume = parseInt(savedVolume) / 100;
+                    }
+                    
+                    if (savedSoundType !== null && ['analog', 'digital', 'metronome', 'mechanical'].includes(savedSoundType)) {
+                        this.soundType = savedSoundType;
+                    }
+                    
+                    // Update UI
+                    const soundToggle = document.getElementById('soundToggle');
+                    const soundIcon = soundToggle.querySelector('i');
+                    const volumeSlider = document.getElementById('volumeSlider');
+                    
+                    if (this.soundEnabled) {
+                        soundIcon.className = 'fas fa-volume-up';
+                        soundToggle.classList.remove('muted');
+                    } else {
+                        soundIcon.className = 'fas fa-volume-mute';
+                        soundToggle.classList.add('muted');
+                    }
+                    
+                    volumeSlider.value = this.volume * 100;
+                    
+                    // Update sound type buttons
+                    document.querySelectorAll('.sound-type-btn').forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.type === this.soundType);
+                    });
+                    
+                } catch (error) {
+                    console.error('Error loading sound settings:', error);
+                }
+            }
+            
+            // Initialize IndexedDB database
+            initDatabase() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.dbVersion);
+                    
+                    request.onerror = () => {
+                        console.error('Database error:', request.error);
+                        reject(request.error);
+                    };
+                    
+                    request.onsuccess = () => {
+                        this.db = request.result;
+                        console.log('Database initialized');
+                        resolve();
+                    };
+                    
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        
+                        // Create sessions store if it doesn't exist
+                        if (!db.objectStoreNames.contains('sessions')) {
+                            const sessionsStore = db.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
+                            sessionsStore.createIndex('startTime', 'startTime', { unique: false });
+                            sessionsStore.createIndex('endTime', 'endTime', { unique: false });
+                        }
+                    };
+                });
+            }
+            
+            // Load sessions from database
+            loadSessions() {
+                if (!this.db) return;
+                
+                const transaction = this.db.transaction(['sessions'], 'readonly');
+                const store = transaction.objectStore('sessions');
+                const request = store.getAll();
+                
+                request.onsuccess = () => {
+                    this.sessions = request.result || [];
+                    this.renderSessions();
+                };
+                
+                request.onerror = () => {
+                    console.error('Error loading sessions:', request.error);
+                };
+            }
+            
+            // Save a session to database
+            saveSession(session) {
+                if (!this.db) return;
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sessions'], 'readwrite');
+                    const store = transaction.objectStore('sessions');
+                    const request = store.add(session);
+                    
+                    request.onsuccess = () => {
+                        session.id = request.result;
+                        this.sessions.push(session);
+                        this.renderSessions();
+                        resolve();
+                    };
+                    
+                    request.onerror = () => {
+                        console.error('Error saving session:', request.error);
+                        reject(request.error);
+                    };
+                });
+            }
+            
+            // Update session in database
+            updateSessionInDB(session) {
+                if (!this.db) return;
+                
+                const transaction = this.db.transaction(['sessions'], 'readwrite');
+                const store = transaction.objectStore('sessions');
+                const request = store.put(session);
+                
+                request.onerror = () => {
+                    console.error('Error updating session:', request.error);
+                };
+            }
+            
+            // Clear all sessions from database
+            clearSessions() {
+                if (!this.db) return;
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sessions'], 'readwrite');
+                    const store = transaction.objectStore('sessions');
+                    const request = store.clear();
+                    
+                    request.onsuccess = () => {
+                        this.sessions = [];
+                        this.renderSessions();
+                        resolve();
+                    };
+                    
+                    request.onerror = () => {
+                        console.error('Error clearing sessions:', request.error);
+                        reject(request.error);
+                    };
+                });
+            }
+            
+            // Render sessions list
+            renderSessions() {
+                const sessionsList = document.getElementById('sessionsList');
+                const sessionCount = document.getElementById('sessionCount');
+                const totalTimeElement = document.getElementById('totalTime');
+                
+                // Update session count
+                sessionCount.textContent = this.sessions.length;
+                
+                // Calculate total time
+                const totalTime = this.sessions.reduce((total, session) => {
+                    return total + (session.duration || 0);
+                }, 0);
+                
+                // Update total time display
+                totalTimeElement.textContent = this.formatStopwatchTime(totalTime);
+                
+                // Clear the sessions list
+                sessionsList.innerHTML = '';
+                
+                // If no sessions, show placeholder
+                if (this.sessions.length === 0) {
+                    sessionsList.innerHTML = `
+                        <div class="no-sessions">
+                            <i class="fas fa-clock"></i>
+                            <p>No sessions yet. Start the stopwatch to begin recording.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Render each session (most recent first)
+                const reversedSessions = [...this.sessions].reverse();
+                
+                reversedSessions.forEach((session, index) => {
+                    const sessionElement = document.createElement('div');
+                    sessionElement.className = 'session-item fade-in';
+                    sessionElement.style.animationDelay = `${index * 0.05}s`;
+                    
+                    const startDate = new Date(session.startTime);
+                    const endDate = session.endTime ? new Date(session.endTime) : null;
+                    const duration = session.duration || 0;
+                    
+                    sessionElement.innerHTML = `
+                        <div class="session-header">
+                            <span class="session-id">Session ${reversedSessions.length - index}</span>
+                            <span class="session-duration">${this.formatStopwatchTime(duration)}</span>
+                        </div>
+                        <div class="session-times">
+                            <span>Start: ${this.formatDate(startDate)}</span>
+                            <span>${endDate ? `End: ${this.formatDate(endDate)}` : 'In Progress'}</span>
+                        </div>
+                    `;
+                    
+                    sessionsList.appendChild(sessionElement);
+                });
+            }
+            
+            // Setup event listeners
+            setupEventListeners() {
+                // Mode selector
+                document.getElementById('stopwatchBtn').addEventListener('click', () => {
+                    this.switchMode('stopwatch');
+                });
+                
+                document.getElementById('timerBtn').addEventListener('click', () => {
+                    this.switchMode('timer');
+                });
+                
+                // Main control button
+                const mainControlBtn = document.getElementById('mainControlBtn');
+                mainControlBtn.addEventListener('click', (e) => {
+                    this.handleMainControl();
+                });
+                
+                // Timer time inputs
+                document.getElementById('hoursInput').addEventListener('change', () => {
+                    this.setTimerDuration();
+                });
+                
+                document.getElementById('minutesInput').addEventListener('change', () => {
+                    this.setTimerDuration();
+                });
+                
+                document.getElementById('secondsInput').addEventListener('change', () => {
+                    this.setTimerDuration();
+                });
+                
+                // Timer presets
+                document.querySelectorAll('.time-preset').forEach(preset => {
+                    preset.addEventListener('click', () => {
+                        const minutes = parseInt(preset.dataset.minutes) || 0;
+                        const hours = parseInt(preset.dataset.hours) || 0;
+                        this.applyTimerPreset(minutes, hours);
+                    });
+                });
+                
+                // Sound controls
+                document.getElementById('soundToggle').addEventListener('click', () => {
+                    this.toggleSound();
+                });
+                
+                document.getElementById('volumeSlider').addEventListener('input', (e) => {
+                    this.updateVolume(e.target.value);
+                });
+                
+                // Sound type buttons
+                document.querySelectorAll('.sound-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.changeSoundType(btn.dataset.type);
+                    });
+                });
+                
+                // Keyboard controls
+                document.addEventListener('keydown', (e) => {
+                    // Space or Enter key for main control
+                    if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        // Simulate click event for ripple effect
+                        const event = new MouseEvent('click', {
+                            view: window,
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        mainControlBtn.dispatchEvent(event);
+                    }
+                    
+                    // M key to toggle sound
+                    if (e.key === 'm' || e.key === 'M') {
+                        e.preventDefault();
+                        this.toggleSound();
+                    }
+                    
+                    // F key for full screen
+                    if (e.key === 'f' || e.key === 'F') {
+                        e.preventDefault();
+                        this.toggleFullScreen();
+                    }
+                    
+                    // Escape key to exit full screen
+                    if (e.key === 'Escape' && document.fullscreenElement) {
+                        this.exitFullScreen();
+                    }
+                });
+                
+                // Full screen buttons
+                document.getElementById('fullScreenBtn').addEventListener('click', () => {
+                    this.toggleFullScreen();
+                });
+                
+                document.getElementById('fullScreenControlBtn').addEventListener('click', () => {
+                    this.toggleFullScreen();
+                });
+                
+                document.getElementById('mobileFullScreenBtn').addEventListener('click', () => {
+                    this.toggleFullScreen();
+                });
+                
+                document.getElementById('exitFullScreenBtn').addEventListener('click', () => {
+                    this.exitFullScreen();
+                });
+                
+                // Clear history button
+                document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to clear all session history?')) {
+                        this.clearSessions();
+                    }
+                });
+                
+                // Mobile navigation
+                document.getElementById('mobileTimerBtn').addEventListener('click', () => {
+                    this.showTimerView();
+                });
+                
+                document.getElementById('mobileSessionsBtn').addEventListener('click', () => {
+                    this.showSessionsView();
+                });
+                
+                document.getElementById('mobileSessionsToggle').addEventListener('click', () => {
+                    this.toggleMobileSessionsPanel();
+                });
+                
+                // Handle full screen change events
+                document.addEventListener('fullscreenchange', () => {
+                    this.handleFullScreenChange();
+                });
+                
+                document.addEventListener('webkitfullscreenchange', () => {
+                    this.handleFullScreenChange();
+                });
+                
+                document.addEventListener('mozfullscreenchange', () => {
+                    this.handleFullScreenChange();
+                });
+                
+                document.addEventListener('MSFullscreenChange', () => {
+                    this.handleFullScreenChange();
+                });
+                
+                // Handle window resize for responsive behavior
+                window.addEventListener('resize', () => {
+                    this.handleResize();
+                });
+                
+                // Initial resize handling
+                this.handleResize();
+                
+                // Resume audio context on first user interaction
+                document.addEventListener('click', () => {
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume();
+                    }
+                }, { once: true });
+                
+                // Initial timer setup
+                this.setTimerDuration();
+            }
+            
+            // Toggle full screen mode
+            toggleFullScreen() {
+                if (!document.fullscreenElement) {
+                    // Enter full screen
+                    const docEl = document.documentElement;
+                    if (docEl.requestFullscreen) {
+                        docEl.requestFullscreen();
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                    } else if (docEl.mozRequestFullScreen) {
+                        docEl.mozRequestFullScreen();
+                    } else if (docEl.msRequestFullscreen) {
+                        docEl.msRequestFullscreen();
+                    }
+                } else {
+                    // Exit full screen
+                    this.exitFullScreen();
+                }
+            }
+            
+            // Exit full screen mode
+            exitFullScreen() {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+            
+            // Handle full screen change
+            handleFullScreenChange() {
+                const isFullScreen = !!document.fullscreenElement;
+                document.body.classList.toggle('fullscreen', isFullScreen);
+                document.getElementById('exitFullScreenBtn').classList.toggle('hidden', !isFullScreen);
+                
+                // Update mobile navigation
+                if (isFullScreen) {
+                    document.querySelector('.mobile-nav').style.display = 'none';
+                } else {
+                    this.handleResize();
+                }
+            }
+            
+            // Show timer view on mobile
+            showTimerView() {
+                document.getElementById('sessionsPanel').classList.remove('active');
+                document.getElementById('mobileTimerBtn').classList.add('active');
+                document.getElementById('mobileSessionsBtn').classList.remove('active');
+                document.getElementById('mobileSessionsToggle').innerHTML = '<i class="fas fa-history"></i>';
+            }
+            
+            // Show sessions view on mobile
+            showSessionsView() {
+                document.getElementById('sessionsPanel').classList.add('active');
+                document.getElementById('mobileTimerBtn').classList.remove('active');
+                document.getElementById('mobileSessionsBtn').classList.add('active');
+                document.getElementById('mobileSessionsToggle').innerHTML = '<i class="fas fa-times"></i>';
+            }
+            
+            // Toggle mobile sessions panel
+            toggleMobileSessionsPanel() {
+                const sessionsPanel = document.getElementById('sessionsPanel');
+                const mobileSessionsToggle = document.getElementById('mobileSessionsToggle');
+                
+                if (sessionsPanel.classList.contains('active')) {
+                    this.showTimerView();
+                } else {
+                    this.showSessionsView();
+                }
+            }
+            
+            // Handle window resize for responsive behavior
+            handleResize() {
+                const isMobile = window.innerWidth <= 768;
+                const isFullScreen = !!document.fullscreenElement;
+                
+                // Show/hide mobile navigation
+                document.querySelector('.mobile-nav').style.display = isMobile && !isFullScreen ? 'flex' : 'none';
+                
+                // On mobile, show timer view by default
+                if (isMobile && !isFullScreen) {
+                    this.showTimerView();
+                }
+            }
+        }
+        
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TimeMasterApp();
+        });
+    </script>
+</body>
+</html>
